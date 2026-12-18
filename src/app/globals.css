@@ -4,27 +4,29 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #f7f8fa;
+  --bg-canvas: #f5f7fb;
   --bg-surface: #ffffff;
-  --bg-subtle: #eef1f5;
-  --ink-primary: #0b192c;
-  --ink-secondary: #3d4f66;
+  --bg-subtle: #edf1f7;
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
   --ink-muted: #64748b;
-  --border: #dce2ea;
+  --border: #e2e8f0;
   --accent: #1d4ed8;
-  --accent-soft: #dbeafe;
+  --accent-soft: #eff6ff;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
 }
 
 .dark {
-  --bg-canvas: #09111e;
-  --bg-surface: #0f1b2d;
-  --bg-subtle: #16253c;
-  --ink-primary: #f1f5f9;
-  --ink-secondary: #b8c7dc;
-  --ink-muted: #7c92b0;
-  --border: #1f324d;
+  --bg-canvas: #0b1120;
+  --bg-surface: #111a2e;
+  --bg-subtle: #18233a;
+  --ink-primary: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --border: #23324d;
   --accent: #3b82f6;
-  --accent-soft: #172a4d;
+  --accent-soft: #172554;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 * {
@@ -48,31 +50,38 @@ h1, h2, h3, h4 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature architectural drafting grid surface */
+/* Official PRC CELE Examination Paper Typography */
+.exam-courier,
+.exam-courier * {
+  font-family: "Courier New", Courier, monospace !important;
+}
+
 .drafting-grid {
   background-image:
-    linear-gradient(to right, rgba(29, 78, 216, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(29, 78, 216, 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
+    linear-gradient(to right, rgba(29, 78, 216, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 78, 216, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 .dark .drafting-grid {
   background-image:
-    linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(59, 130, 246, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.07) 1px, transparent 1px);
 }
 
 .surface-panel {
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
+  box-shadow: var(--shadow-card);
 }
 
 .transition-smooth {
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 150ms ease,
-    border-color 150ms ease;
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 @media print {

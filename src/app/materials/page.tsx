@@ -7,7 +7,6 @@ import {
   RefreshCw,
   Upload,
   FileText,
-  ExternalLink,
   AlertTriangle,
   Plus,
   Trash2,
@@ -20,8 +19,8 @@ import { useCele } from "@/lib/storage";
 
 function MaterialsContent() {
   const searchParams = useSearchParams();
-  const [tab, setTab] = useState<"drive" | "notebook">(
-    searchParams.get("tab") === "notebook" ? "notebook" : "drive"
+  const [tab, setTab] = useState<"library" | "notebook">(
+    searchParams.get("tab") === "notebook" ? "notebook" : "library"
   );
 
   const { state, addUploadedMaterial, savePersonalNote, deletePersonalNote } = useCele();
@@ -32,7 +31,6 @@ function MaterialsContent() {
   const [groupFilter, setGroupFilter] = useState<string>("ALL");
   const [previewFile, setPreviewFile] = useState<DriveFileRecord | null>(null);
 
-  // Notebook state
   const [noteTitle, setNoteTitle] = useState("");
   const [noteFolder, setNoteFolder] = useState("PSAD Notes");
   const [noteTags, setNoteTags] = useState("beam, nscp");
@@ -70,12 +68,12 @@ function MaterialsContent() {
 
       let previewText = "";
       let status: DriveFileRecord["processingStatus"] = "Imported";
-      let extractionStatus = "Imported locally — ready for PDF/OCR viewing";
+      let extractionStatus = "Imported — ready for viewing";
 
       if (file.type.startsWith("text/") || lower.endsWith(".md") || lower.endsWith(".csv") || lower.endsWith(".txt")) {
         previewText = (await file.text()).slice(0, 2000);
         status = "Processed";
-        extractionStatus = "Full text extracted in browser";
+        extractionStatus = "Full text extracted";
       } else if (lower.endsWith(".pdf")) {
         status = "Processed";
         extractionStatus = "PDF ready in embedded viewer";
@@ -88,7 +86,7 @@ function MaterialsContent() {
       addUploadedMaterial({
         id: crypto.randomUUID(),
         originalFilename: file.name,
-        drivePath: `/Local Upload/${file.name}`,
+        drivePath: `/Library/${group}/${file.name}`,
         mimeType: file.type || "application/octet-stream",
         fileSizeBytes: file.size,
         importedAt: new Date().toISOString(),
@@ -127,26 +125,26 @@ function MaterialsContent() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 no-print">
         <div>
-          <h1 className="text-2xl font-bold">My Materials, Google Drive Audit &amp; Notebook</h1>
+          <h1 className="text-2xl font-bold">My Study Materials &amp; Personal Notebook</h1>
           <p className="text-sm text-[var(--ink-secondary)] mt-1">
-            Primary source: <span className="font-mono-num">CELE MASTER REVIEWER</span> (Google Drive) + local reviewer ingestion &amp; Personal Engineering Notebook.
+            Upload, view, and search your PDF reviewers directly inside CELE MASTERY without leaving the platform.
           </p>
         </div>
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => setTab("drive")}
+            onClick={() => setTab("library")}
             className={`rounded-lg px-3.5 py-2 text-xs font-semibold border ${
-              tab === "drive" ? "bg-[#0B192C] dark:bg-blue-600 text-white border-transparent" : "bg-[var(--bg-surface)]"
+              tab === "library" ? "bg-[#0F172A] dark:bg-blue-600 text-white border-transparent" : "bg-[var(--bg-surface)]"
             }`}
           >
-            Drive Inventory &amp; Files ({totalDiscovered})
+            Imported Reviewers ({totalDiscovered})
           </button>
           <button
             type="button"
             onClick={() => setTab("notebook")}
             className={`rounded-lg px-3.5 py-2 text-xs font-semibold border ${
-              tab === "notebook" ? "bg-[#0B192C] dark:bg-blue-600 text-white border-transparent" : "bg-[var(--bg-surface)]"
+              tab === "notebook" ? "bg-[#0F172A] dark:bg-blue-600 text-white border-transparent" : "bg-[var(--bg-surface)]"
             }`}
           >
             Personal Notebook ({state.personalNotes.length})
@@ -154,44 +152,31 @@ function MaterialsContent() {
         </div>
       </div>
 
-      {tab === "drive" ? (
+      {tab === "library" ? (
         <div className="space-y-6">
-          {/* Complete Import Audit Summary */}
+          {/* Self-Contained Import Audit Summary (NO external Google Drive links) */}
           <section className="surface-panel p-5 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
                   <FolderOpen className="h-4 w-4 text-[var(--accent)]" />
-                  <h2 className="text-sm font-bold">
-                    Google Drive Import Audit — {inventory?.rootFolderName || "CELE MASTER REVIEWER"}
-                  </h2>
+                  <h2 className="text-sm font-bold">Reviewer Library &amp; Import Audit</h2>
                 </div>
                 <div className="text-xs text-[var(--ink-muted)] mt-0.5">
-                  Connected Account: <span className="font-mono-num">{inventory?.accountEmail || "janesdrelon28@gmail.com"}</span> · Last Audit:{" "}
-                  <span className="font-mono-num">{inventory ? new Date(inventory.lastSyncedAt).toLocaleString() : "—"}</span>
+                  All uploaded PDFs, notes, and extracted text stay embedded right here in the app.
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                {inventory?.rootFolderUrl && (
-                  <a
-                    href={inventory.rootFolderUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-subtle)]"
-                  >
-                    Open in Drive <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                )}
                 <button
                   type="button"
                   disabled={syncing}
                   onClick={triggerSync}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B192C] dark:bg-blue-600 text-white px-3.5 py-1.5 text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-[var(--bg-subtle)]"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} /> Sync Google Drive
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} /> Refresh Index
                 </button>
-                <label className="inline-flex items-center gap-1.5 rounded-lg border bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-semibold cursor-pointer hover:bg-[var(--bg-subtle)]">
-                  <Upload className="h-3.5 w-3.5 text-[var(--accent)]" /> Upload Local Reviewer
+                <label className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] dark:bg-blue-600 text-white px-4 py-1.5 text-xs font-semibold cursor-pointer hover:opacity-90">
+                  <Upload className="h-3.5 w-3.5" /> Upload Reviewer (PDF / TXT / Images)
                   <input
                     type="file"
                     multiple
@@ -203,21 +188,16 @@ function MaterialsContent() {
               </div>
             </div>
 
-            {/* Audit Metrics */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               {[
-                { label: "Folders", val: inventory?.auditSummary.totalFoldersDiscovered ?? 4 },
-                { label: "Files Discovered", val: totalDiscovered },
-                { label: "Imported", val: (inventory?.auditSummary.imported ?? 0) + state.uploadedMaterials.length },
-                { label: "Processed", val: totalProcessed },
-                { label: "Awaiting", val: inventory?.auditSummary.awaitingProcessing ?? 0 },
-                { label: "Needs Review", val: inventory?.auditSummary.needsManualReview ?? 0 },
-                { label: "Unsupported / Failed", val: (inventory?.auditSummary.unsupported ?? 0) + (inventory?.auditSummary.failed ?? 0) },
-                { label: "Duplicates", val: totalDuplicates },
+                { label: "Subject Folders", val: inventory?.auditSummary.totalFoldersDiscovered ?? 4 },
+                { label: "Total Files", val: totalDiscovered },
+                { label: "Processed & Readable", val: totalProcessed },
+                { label: "Duplicates Flagged", val: totalDuplicates },
               ].map((m) => (
-                <div key={m.label} className="rounded-lg border p-2.5 bg-[var(--bg-canvas)]">
-                  <div className="text-[10px] text-[var(--ink-muted)]">{m.label}</div>
-                  <div className="text-lg font-bold font-mono-num mt-0.5">{m.val}</div>
+                <div key={m.label} className="rounded-xl border p-3 bg-[var(--bg-canvas)]">
+                  <div className="text-[11px] text-[var(--ink-muted)]">{m.label}</div>
+                  <div className="text-xl font-bold font-mono-num mt-0.5">{m.val}</div>
                 </div>
               ))}
             </div>
@@ -228,38 +208,12 @@ function MaterialsContent() {
               </div>
             )}
 
-            {/* Live Folder Tree Discovered */}
-            {inventory && (
-              <div className="space-y-2 pt-2 border-t">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                  Verified Drive Folders ({inventory.folders.length})
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                  {inventory.folders
-                    .filter((f) => f.subjectGroup !== "ALL")
-                    .map((folder) => (
-                      <div key={folder.id} className="rounded-lg border p-3 bg-[var(--bg-canvas)] text-xs">
-                        <div className="font-mono-num text-[10px] font-semibold text-[var(--accent)]">
-                          {folder.subjectGroup}
-                        </div>
-                        <div className="font-medium mt-0.5">{folder.name}</div>
-                        <div className="text-[11px] text-[var(--ink-muted)] mt-1">
-                          Files currently in Drive: <span className="font-mono-num font-semibold">{folder.fileCount}</span>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            )}
-
             {totalDiscovered === 0 && (
-              <div className="rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 p-3.5 text-xs flex items-start gap-2.5">
+              <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 p-3.5 text-xs flex items-start gap-2.5">
                 <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <strong>Live Audit Confirmed 0 Files Inside CELE MASTER REVIEWER Subfolders:</strong>{" "}
-                  All 3 subject folders in your Drive are accessible and currently empty. Upload your PDFs/PPTX/DOCX into those Drive folders and run{" "}
-                  <code className="font-mono-num px-1 py-0.5 rounded bg-black/10">npm run drive:sync</code>, or click{" "}
-                  <strong>Upload Local Reviewer</strong> above to ingest PDFs immediately.
+                  <strong>No reviewer files uploaded yet.</strong> Click{" "}
+                  <strong>Upload Reviewer (PDF / TXT / Images)</strong> above to add your MSTC, HGE, or PSAD files and read them directly inside the built-in PDF viewer.
                 </div>
               </div>
             )}
@@ -293,7 +247,7 @@ function MaterialsContent() {
 
             {allFiles.length === 0 ? (
               <p className="text-xs text-[var(--ink-muted)] py-6 text-center">
-                No files in inventory yet. Upload a PDF/text reviewer above or populate your Google Drive folder and sync.
+                No files in library yet. Upload a PDF or text reviewer above to preview it here.
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -337,7 +291,7 @@ function MaterialsContent() {
                             onClick={() => setPreviewFile(f)}
                             className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
                           >
-                            <Eye className="h-3.5 w-3.5" /> Preview
+                            <Eye className="h-3.5 w-3.5" /> Open Viewer
                           </button>
                         </td>
                       </tr>
@@ -348,11 +302,10 @@ function MaterialsContent() {
             )}
           </section>
 
-          {/* Embedded PDF & Extracted Text Viewer */}
           {previewFile && (
             <section className="surface-panel p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold">Document Viewer — {previewFile.originalFilename}</h3>
+                <h3 className="text-sm font-bold">Built-In Document Viewer — {previewFile.originalFilename}</h3>
                 <button
                   type="button"
                   onClick={() => setPreviewFile(null)}
@@ -369,14 +322,13 @@ function MaterialsContent() {
                 />
               ) : (
                 <pre className="rounded-lg border bg-[var(--bg-canvas)] p-4 text-xs whitespace-pre-wrap max-h-96 overflow-y-auto">
-                  {previewFile.extractedTextPreview || "Binary file imported. Open original source to view."}
+                  {previewFile.extractedTextPreview || "File stored in library."}
                 </pre>
               )}
             </section>
           )}
         </div>
       ) : (
-        /* PERSONAL ENGINEERING NOTEBOOK */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
             onSubmit={(e) => {
@@ -435,7 +387,7 @@ function MaterialsContent() {
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="rounded-lg bg-[#0B192C] dark:bg-blue-600 text-white px-4 py-2 text-xs font-semibold"
+                className="rounded-lg bg-[#0F172A] dark:bg-blue-600 text-white px-4 py-2 text-xs font-semibold"
               >
                 Save Note
               </button>
@@ -494,7 +446,7 @@ function MaterialsContent() {
 
 export default function MaterialsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-sm text-[var(--ink-muted)]">Loading materials hub…</div>}>
+    <Suspense fallback={<div className="p-8 text-sm text-[var(--ink-muted)]">Loading materials…</div>}>
       <MaterialsContent />
     </Suspense>
   );

@@ -14,8 +14,11 @@ import {
   Minimize2,
   Calculator,
   BookOpen,
+  PlayCircle,
+  Youtube,
 } from "lucide-react";
 import { CELE_LESSONS } from "@/data/lessons";
+import { getVideosForTopic } from "@/data/youtube";
 import { useCele } from "@/lib/storage";
 import { MathBlock } from "@/components/MathBlock";
 
@@ -319,6 +322,34 @@ function LessonsContent() {
                 </ul>
               </div>
             </section>
+
+            {/* Recommended Filipino CELE YouTube Lectures */}
+            {getVideosForTopic(lesson.topicId).length > 0 && (
+              <section className="pt-4 border-t space-y-2.5 no-print">
+                <h3 className="text-sm font-bold flex items-center gap-2">
+                  <Youtube className="h-4 w-4 text-red-600" /> Watch Filipino CE Board Exam Video Lectures
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {getVideosForTopic(lesson.topicId).map((v) => (
+                    <a
+                      key={v.url}
+                      href={v.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/60 dark:bg-red-950/30 p-3.5 hover:border-red-400 transition-smooth flex items-start gap-2.5"
+                    >
+                      <PlayCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-xs font-bold text-[var(--ink-primary)]">{v.title}</div>
+                        <div className="text-[11px] text-red-700 dark:text-red-300 mt-0.5">
+                          {v.channelName} ({v.channelHandle})
+                        </div>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Linked Calculators & Source Reference */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t text-xs text-[var(--ink-muted)]">

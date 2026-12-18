@@ -3,11 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, BookOpen, Calculator, PenTool, Sigma } from "lucide-react";
+import { ArrowLeft, BookOpen, Calculator, PenTool, PlayCircle, Sigma } from "lucide-react";
 import { getSubjectBySlug, getTopicById } from "@/data/curriculum";
 import { CELE_LESSONS } from "@/data/lessons";
 import { CELE_FORMULAS } from "@/data/formulas";
 import { CELE_PROBLEMS } from "@/data/problems";
+import { getVideosForTopic } from "@/data/youtube";
 import { useCele } from "@/lib/storage";
 
 export default function SubjectDetailPage() {
@@ -124,6 +125,29 @@ export default function SubjectDetailPage() {
                   </span>
                 ))}
               </div>
+
+              {getVideosForTopic(topic.id).length > 0 && (
+                <div className="pt-2 border-t space-y-1.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-red-600 dark:text-red-400">
+                    Filipino CELE YouTube Video Lectures
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {getVideosForTopic(topic.id).map((v) => (
+                      <a
+                        key={v.url}
+                        href={v.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50/70 dark:bg-red-950/30 px-3 py-1.5 text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/60 transition-smooth"
+                      >
+                        <PlayCircle className="h-3.5 w-3.5 shrink-0" />
+                        <span>{v.title}</span>
+                        <span className="text-[10px] opacity-75">({v.channelName})</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {topicLessons.length > 0 && (
                 <div className="pt-2 border-t flex flex-wrap gap-2">

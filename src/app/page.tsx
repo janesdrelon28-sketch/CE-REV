@@ -5,16 +5,13 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bookmark,
-  Calculator,
+  BookOpen,
   ClipboardCheck,
   Flame,
-  AlertTriangle,
-  Sigma,
-  Sparkles,
+  PenTool,
+  PlayCircle,
   Target,
-  Clock,
-  CheckCircle2,
-  BookOpen,
+  Youtube,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -24,12 +21,11 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid,
-  LineChart,
-  Line,
 } from "recharts";
 import { computeReadinessMetrics, useCele } from "@/lib/storage";
 import { getFormulaOfTheDay } from "@/data/formulas";
 import { CELE_LESSONS } from "@/data/lessons";
+import { FILIPINO_CE_CHANNELS } from "@/data/youtube";
 import { MathBlock } from "@/components/MathBlock";
 
 export default function DashboardPage() {
@@ -42,9 +38,8 @@ export default function DashboardPage() {
     return Math.max(0, Math.ceil(diff / 86400000));
   }, [state.profile.targetExamDate]);
 
-  // Real 7-day study activity from stored sessions
   const weeklyData = useMemo(() => {
-    const days: { day: string; date: string; minutes: number }[] = [];
+    const days: { day: string; minutes: number }[] = [];
     for (let i = 6; i >= 0; i--) {
       const d = new Date(Date.now() - i * 86400000);
       const iso = d.toISOString().slice(0, 10);
@@ -52,383 +47,262 @@ export default function DashboardPage() {
       const mins = state.studySessions
         .filter((s) => s.date === iso)
         .reduce((sum, s) => sum + s.durationMinutes, 0);
-      days.push({ day: label, date: iso, minutes: mins });
+      days.push({ day: label, minutes: mins });
     }
     return days;
   }, [state.studySessions]);
 
   const subjectPerfData = [
-    { subject: "MSTC (35%)", accuracy: Math.round(metrics.mstcAcc), target: 70 },
-    { subject: "HGE (30%)", accuracy: Math.round(metrics.hgeAcc), target: 70 },
-    { subject: "PSAD (35%)", accuracy: Math.round(metrics.psadAcc), target: 70 },
+    { subject: "MSTC (35%)", accuracy: Math.round(metrics.mstcAcc) },
+    { subject: "HGE (30%)", accuracy: Math.round(metrics.hgeAcc) },
+    { subject: "PSAD (35%)", accuracy: Math.round(metrics.psadAcc) },
   ];
 
-  const examHistoryData = useMemo(
-    () =>
-      [...state.examAttempts]
-        .reverse()
-        .slice(-8)
-        .map((e, i) => ({
-          name: `#${i + 1}`,
-          score: Math.round(e.scorePct),
-        })),
-    [state.examAttempts]
-  );
-
-  const unresolvedMistakes = state.mistakes.filter((m) => !m.resolved).length;
   const recommendedLesson =
     CELE_LESSONS.find((l) => !state.lessonMeta[l.id]?.completed) || CELE_LESSONS[0];
   const isFodSaved = state.favoriteFormulaIds.includes(formulaOfDay.id);
 
   if (!hydrated) {
-    return <div className="p-8 text-sm text-[var(--ink-muted)]">Loading CELE MASTERY workspace…</div>;
+    return <div className="p-8 text-sm text-[var(--ink-muted)]">Loading CELE MASTERY…</div>;
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner — Asymmetric Editorial Split */}
-      <section className="surface-panel drafting-grid p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+    <div className="space-y-8">
+      {/* Clean Hero Header */}
+      <section className="surface-panel drafting-grid p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
             <Target className="h-3.5 w-3.5" />
-            PRC CELE Preparation Command Center
+            PRC CELE Countdown · {daysUntilExam} Days Left
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            Welcome back, {state.profile.name}
+            Ready to review, {state.profile.name}?
           </h1>
           <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
-            Every metric below reflects your real stored study activity. Target exam date:{" "}
-            <span className="font-mono-num font-semibold text-[var(--ink-primary)]">
-              {state.profile.targetExamDate}
-            </span>{" "}
-            ({daysUntilExam} days remaining).
+            Follow the simple 3-step review loop below: study a topic with Filipino CELE video lectures, drill verified problems, then test yourself in the Courier New PRC Mock Exam.
           </p>
         </div>
 
-        <div className="flex items-center gap-5 shrink-0 border-t lg:border-t-0 lg:border-l pt-4 lg:pt-0 lg:pl-6">
+        <div className="flex items-center gap-6 shrink-0 border-t lg:border-t-0 lg:border-l pt-4 lg:pt-0 lg:pl-6">
           <div>
-            <div className="text-xs text-[var(--ink-muted)] uppercase tracking-wider font-medium">
-              Internal Readiness
+            <div className="text-[11px] uppercase tracking-wider font-semibold text-[var(--ink-muted)]">
+              Readiness
             </div>
             <div className="text-3xl font-bold font-mono-num text-[var(--accent)]">
               {metrics.readinessScore}
-              <span className="text-base font-normal text-[var(--ink-muted)]">/100</span>
+              <span className="text-sm font-normal text-[var(--ink-muted)]">/100</span>
             </div>
-            <div className="text-[11px] text-[var(--ink-muted)] max-w-[180px]">
-              Internal study metric — not an official PRC passing prediction.
-            </div>
+            <div className="text-[11px] text-[var(--ink-muted)]">Internal study metric</div>
           </div>
           <div className="h-12 w-px bg-[var(--border)]" />
           <div>
-            <div className="text-xs text-[var(--ink-muted)] uppercase tracking-wider font-medium">
-              Study Streak
+            <div className="text-[11px] uppercase tracking-wider font-semibold text-[var(--ink-muted)]">
+              Streak
             </div>
-            <div className="text-2xl font-bold font-mono-num inline-flex items-center gap-1.5">
-              <Flame className="h-5 w-5 text-amber-600" />
+            <div className="text-2xl font-bold font-mono-num inline-flex items-center gap-1">
+              <Flame className="h-5 w-5 text-amber-500" />
               {state.streakDays}d
             </div>
-            <div className="text-[11px] text-[var(--ink-muted)] font-mono-num">
-              {state.xp} XP earned
-            </div>
+            <div className="text-[11px] text-[var(--ink-muted)] font-mono-num">{state.xp} XP</div>
           </div>
         </div>
       </section>
 
-      {/* Key Metrics Strip (No nested cards — clean segmented architectural bar) */}
-      <section className="surface-panel grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 divide-y md:divide-y-0 md:divide-x">
-        <div className="p-4">
-          <div className="text-xs text-[var(--ink-muted)]">Study Time</div>
-          <div className="mt-1 text-xl font-bold font-mono-num">
-            {(metrics.totalStudyMinutes / 60).toFixed(1)}h
-          </div>
-          <div className="text-[11px] text-[var(--ink-muted)]">
-            Goal: {(state.profile.dailyStudyGoalMinutes / 60).toFixed(1)}h/day
-          </div>
-        </div>
-        <div className="p-4">
-          <div className="text-xs text-[var(--ink-muted)]">Lessons Done</div>
-          <div className="mt-1 text-xl font-bold font-mono-num">
-            {metrics.completedLessons}/{CELE_LESSONS.length}
-          </div>
-          <div className="text-[11px] text-[var(--ink-muted)]">Verified + Imported</div>
-        </div>
-        <div className="p-4">
-          <div className="text-xs text-[var(--ink-muted)]">Questions Answered</div>
-          <div className="mt-1 text-xl font-bold font-mono-num">{metrics.totalAttempts}</div>
-          <div className="text-[11px] text-[var(--ink-muted)]">
-            {metrics.correctAttempts} correct
-          </div>
-        </div>
-        <div className="p-4">
-          <div className="text-xs text-[var(--ink-muted)]">Overall Accuracy</div>
-          <div className="mt-1 text-xl font-bold font-mono-num">
-            {metrics.totalAttempts > 0 ? `${metrics.accuracy.toFixed(1)}%` : "—"}
-          </div>
-          <div className="text-[11px] text-[var(--ink-muted)]">PRC GWA target ≥ 70%</div>
-        </div>
-        <div className="p-4">
-          <div className="text-xs text-[var(--ink-muted)]">Avg Solve Time</div>
-          <div className="mt-1 text-xl font-bold font-mono-num">
-            {metrics.avgSolveTime > 0 ? `${metrics.avgSolveTime}s` : "—"}
-          </div>
-          <div className="text-[11px] text-[var(--ink-muted)]">Per problem attempt</div>
-        </div>
-        <div className="p-4">
-          <div className="text-xs text-[var(--ink-muted)]">Open Mistakes</div>
-          <div className="mt-1 text-xl font-bold font-mono-num text-amber-600">
-            {unresolvedMistakes}
-          </div>
-          <Link href="/progress" className="text-[11px] text-[var(--accent)] hover:underline">
-            Review mistakes →
-          </Link>
-        </div>
-      </section>
-
-      {/* Quick Actions Bar */}
-      <section className="flex flex-wrap gap-2">
+      {/* Guided 3-Step Start Studying Flow (Eliminates Confusion) */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Link
           href={`/lessons?id=${recommendedLesson.id}`}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#0B192C] dark:bg-blue-600 text-white px-4 py-2 text-sm font-medium hover:opacity-90 transition-smooth"
+          className="surface-panel p-5 hover:border-[var(--accent)] transition-smooth group flex flex-col justify-between gap-4"
         >
-          <BookOpen className="h-4 w-4" /> Continue Studying
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[var(--accent)]">
+              <span className="h-6 w-6 rounded-full bg-[var(--accent-soft)] flex items-center justify-center font-mono-num">
+                1
+              </span>
+              STUDY LESSON &amp; VIDEOS
+            </div>
+            <h2 className="text-base font-bold group-hover:text-[var(--accent)] transition-smooth">
+              {recommendedLesson.title}
+            </h2>
+            <p className="text-xs text-[var(--ink-secondary)] line-clamp-2">
+              {recommendedLesson.overview}
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)]">
+            <BookOpen className="h-3.5 w-3.5" /> Open Lesson <ArrowRight className="h-3.5 w-3.5" />
+          </div>
         </Link>
+
         <Link
           href="/practice"
-          className="inline-flex items-center gap-2 rounded-lg border bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium hover:bg-[var(--bg-subtle)] transition-smooth"
+          className="surface-panel p-5 hover:border-[var(--accent)] transition-smooth group flex flex-col justify-between gap-4"
         >
-          <Sparkles className="h-4 w-4 text-[var(--accent)]" /> Random Problem
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+              <span className="h-6 w-6 rounded-full bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center font-mono-num">
+                2
+              </span>
+              SOLVE PRACTICE PROBLEMS
+            </div>
+            <h2 className="text-base font-bold group-hover:text-[var(--accent)] transition-smooth">
+              Interactive Problem Solver
+            </h2>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              Check numerical answers, view step-by-step solutions, compare methods, and auto-log mistakes.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+            <PenTool className="h-3.5 w-3.5" /> Start Drilling <ArrowRight className="h-3.5 w-3.5" />
+          </div>
         </Link>
+
         <Link
           href="/exams"
-          className="inline-flex items-center gap-2 rounded-lg border bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium hover:bg-[var(--bg-subtle)] transition-smooth"
+          className="surface-panel p-5 hover:border-[var(--accent)] transition-smooth group flex flex-col justify-between gap-4"
         >
-          <ClipboardCheck className="h-4 w-4 text-[var(--accent)]" /> Mock Board Exam
-        </Link>
-        <Link
-          href="/calculators"
-          className="inline-flex items-center gap-2 rounded-lg border bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium hover:bg-[var(--bg-subtle)] transition-smooth"
-        >
-          <Calculator className="h-4 w-4 text-[var(--accent)]" /> Engineering Calculators
-        </Link>
-        <Link
-          href="/formulas"
-          className="inline-flex items-center gap-2 rounded-lg border bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium hover:bg-[var(--bg-subtle)] transition-smooth"
-        >
-          <Sigma className="h-4 w-4 text-[var(--accent)]" /> Saved Formulas ({state.favoriteFormulaIds.length})
-        </Link>
-        <Link
-          href="/games?game=daily-challenge"
-          className="inline-flex items-center gap-2 rounded-lg border bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium hover:bg-[var(--bg-subtle)] transition-smooth"
-        >
-          <Flame className="h-4 w-4 text-amber-600" /> Daily Challenge
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-400">
+              <span className="h-6 w-6 rounded-full bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center font-mono-num">
+                3
+              </span>
+              TAKE PRC MOCK EXAM
+            </div>
+            <h2 className="text-base font-bold group-hover:text-[var(--accent)] transition-smooth">
+              Timed Board Exam Simulator
+            </h2>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              Formatted in official Courier New exam typography with countdown timer &amp; instant GWA grading.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+            <ClipboardCheck className="h-3.5 w-3.5" /> Launch Exam <ArrowRight className="h-3.5 w-3.5" />
+          </div>
         </Link>
       </section>
 
-      {/* Main 2-Column Asymmetric Workspace */}
+      {/* Clean 4-Metric Summary Strip */}
+      <section className="surface-panel grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x">
+        <div className="p-5">
+          <div className="text-xs text-[var(--ink-muted)]">Total Study Time</div>
+          <div className="mt-1 text-2xl font-bold font-mono-num">
+            {(metrics.totalStudyMinutes / 60).toFixed(1)} hrs
+          </div>
+        </div>
+        <div className="p-5">
+          <div className="text-xs text-[var(--ink-muted)]">Lessons Completed</div>
+          <div className="mt-1 text-2xl font-bold font-mono-num">
+            {metrics.completedLessons} / {CELE_LESSONS.length}
+          </div>
+        </div>
+        <div className="p-5">
+          <div className="text-xs text-[var(--ink-muted)]">Overall Accuracy</div>
+          <div className="mt-1 text-2xl font-bold font-mono-num">
+            {metrics.totalAttempts > 0 ? `${metrics.accuracy.toFixed(1)}%` : "—"}
+          </div>
+        </div>
+        <div className="p-5">
+          <div className="text-xs text-[var(--ink-muted)]">Open Mistakes</div>
+          <div className="mt-1 text-2xl font-bold font-mono-num text-amber-600">
+            {state.mistakes.filter((m) => !m.resolved).length}
+          </div>
+        </div>
+      </section>
+
+      {/* Balanced 2-Column Content */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left 8 cols: Charts & Topic Heatmap */}
-        <div className="lg:col-span-8 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Weekly Study Activity */}
-            <div className="surface-panel p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold">Weekly Study Activity (min)</h2>
-                <Clock className="h-4 w-4 text-[var(--ink-muted)]" />
-              </div>
-              <div className="h-48">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={weeklyData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="day" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip />
-                    <Bar dataKey="minutes" fill="#1d4ed8" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+        {/* Left 7 Cols: Progress Charts */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="surface-panel p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-sm font-bold">Subject Group Accuracy (%)</h2>
+              <Link href="/progress" className="text-xs text-[var(--accent)] hover:underline">
+                Full Analytics →
+              </Link>
             </div>
-
-            {/* Subject Performance */}
-            <div className="surface-panel p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold">CELE Group Accuracy (%)</h2>
-                <span className="text-xs text-[var(--ink-muted)]">Target ≥ 70%</span>
-              </div>
-              <div className="h-48">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={subjectPerfData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="subject" tick={{ fontSize: 11 }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                    <Tooltip />
-                    <Bar dataKey="accuracy" fill="#15803d" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={subjectPerfData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="subject" tick={{ fontSize: 12 }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="accuracy" fill="#1d4ed8" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
 
-          {/* Topic Mastery Heatmap */}
           <div className="surface-panel p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold">PRC CELE Topic Mastery Heatmap</h2>
-              <Link href="/subjects" className="text-xs text-[var(--accent)] hover:underline">
-                Full syllabus →
-              </Link>
+            <h2 className="text-sm font-bold mb-4">Weekly Study Minutes</h2>
+            <div className="h-44">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={weeklyData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="day" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="minutes" fill="#15803d" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-              {metrics.topicStats.map(({ topic, attempts, accuracy }) => {
-                const bg =
-                  attempts === 0
-                    ? "bg-[var(--bg-subtle)] text-[var(--ink-muted)]"
-                    : accuracy! >= 80
-                    ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800"
-                    : accuracy! >= 60
-                    ? "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800"
-                    : "bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 border-red-300 dark:border-red-800";
-                return (
-                  <Link
-                    key={topic.id}
-                    href={`/subjects/${topic.subjectId}`}
-                    className={`rounded-lg border p-2.5 text-xs transition-smooth hover:opacity-90 ${bg}`}
-                  >
-                    <div className="font-mono-num text-[10px] uppercase opacity-75">
-                      {topic.examGroup}
-                    </div>
-                    <div className="font-medium line-clamp-2 mt-0.5">{topic.name}</div>
-                    <div className="mt-1 font-mono-num text-[11px]">
-                      {attempts === 0 ? "Not started" : `${Math.round(accuracy!)}% (${attempts})`}
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Exam History Trend */}
-          <div className="surface-panel p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold">Examination Score History</h2>
-              <Link href="/exams" className="text-xs text-[var(--accent)] hover:underline">
-                Take an exam →
-              </Link>
-            </div>
-            {examHistoryData.length === 0 ? (
-              <div className="py-8 text-center text-sm text-[var(--ink-muted)]">
-                No completed quizzes or mock exams yet. Complete your first exam in{" "}
-                <Link href="/exams" className="text-[var(--accent)] underline">
-                  Quizzes & Mock Exams
-                </Link>{" "}
-                to plot your trend.
-              </div>
-            ) : (
-              <div className="h-44">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={examHistoryData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                    <Tooltip />
-                    <Line type="monotone" dataKey="score" stroke="#1d4ed8" strokeWidth={2} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            )}
           </div>
         </div>
 
-        {/* Right 4 cols: Formula of the Day, Recommendations, Recent Activity */}
-        <div className="lg:col-span-4 space-y-6">
-          {/* Formula of the Day */}
+        {/* Right 5 Cols: Formula of the Day + Filipino CELE YouTube Channels */}
+        <div className="lg:col-span-5 space-y-6">
           <div className="surface-panel p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
                 Formula of the Day · {formulaOfDay.examGroup}
               </span>
               <button
                 type="button"
                 onClick={() => toggleFavoriteFormula(formulaOfDay.id)}
-                className={`p-1.5 rounded-md border ${
-                  isFodSaved
-                    ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                    : "text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)]"
+                className={`p-1.5 rounded-lg border ${
+                  isFodSaved ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--ink-muted)]"
                 }`}
-                title="Bookmark formula"
               >
                 <Bookmark className="h-3.5 w-3.5" fill={isFodSaved ? "currentColor" : "none"} />
               </button>
             </div>
-            <h3 className="text-sm font-semibold">{formulaOfDay.name}</h3>
+            <h3 className="text-sm font-bold">{formulaOfDay.name}</h3>
             <MathBlock latex={formulaOfDay.latex} display copyable />
             <p className="text-xs text-[var(--ink-secondary)]">{formulaOfDay.application}</p>
-            <div className="text-[11px] text-[var(--ink-muted)]">
-              Example: {formulaOfDay.exampleProblem}
-            </div>
-            <div className="text-[11px] text-[var(--ink-muted)] border-t pt-2">
-              Source: {formulaOfDay.sourceRef}
-            </div>
           </div>
 
-          {/* Daily Recommendations */}
           <div className="surface-panel p-5 space-y-3">
-            <h2 className="text-sm font-semibold">Daily Adaptive Recommendations</h2>
-            <div className="space-y-2.5 text-sm">
-              <Link
-                href={`/lessons?id=${recommendedLesson.id}`}
-                className="flex items-start justify-between gap-2 rounded-lg border p-3 hover:bg-[var(--bg-subtle)] transition-smooth"
-              >
-                <div>
-                  <div className="text-[11px] uppercase font-medium text-[var(--accent)]">
-                    Recommended Lesson
-                  </div>
-                  <div className="font-medium text-xs mt-0.5">{recommendedLesson.title}</div>
-                </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ink-muted)] mt-1" />
-              </Link>
-
-              <Link
-                href={`/subjects/${metrics.weakestTopic.subjectId}`}
-                className="flex items-start justify-between gap-2 rounded-lg border p-3 hover:bg-[var(--bg-subtle)] transition-smooth"
-              >
-                <div>
-                  <div className="text-[11px] uppercase font-medium text-amber-600 flex items-center gap-1">
-                    <AlertTriangle className="h-3 w-3" /> Focus Priority Topic
-                  </div>
-                  <div className="font-medium text-xs mt-0.5">{metrics.weakestTopic.name}</div>
-                </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ink-muted)] mt-1" />
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold inline-flex items-center gap-2">
+                <Youtube className="h-4 w-4 text-red-600" /> Top Filipino CELE YouTube Channels
+              </h2>
+              <Link href="/subjects" className="text-xs text-[var(--accent)] hover:underline">
+                By topic →
               </Link>
             </div>
-          </div>
-
-          {/* Recent Activity */}
-          <div className="surface-panel p-5 space-y-3">
-            <h2 className="text-sm font-semibold">Recent Activity</h2>
-            {state.studySessions.length === 0 ? (
-              <p className="text-xs text-[var(--ink-muted)]">
-                No study activity logged yet. Solve a problem, complete a lesson, or run a focus session to start tracking.
-              </p>
-            ) : (
-              <ul className="space-y-2">
-                {state.studySessions
-                  .slice(-6)
-                  .reverse()
-                  .map((s) => (
-                    <li
-                      key={s.id}
-                      className="flex items-center justify-between gap-2 text-xs border-b pb-2 last:border-b-0 last:pb-0"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                        <span className="truncate">{s.label}</span>
-                      </div>
-                      <span className="font-mono-num text-[var(--accent)] shrink-0">
-                        +{s.xpEarned} XP
-                      </span>
-                    </li>
-                  ))}
-              </ul>
-            )}
+            <div className="space-y-2">
+              {FILIPINO_CE_CHANNELS.map((ch) => (
+                <a
+                  key={ch.id}
+                  href={ch.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-start justify-between gap-3 rounded-xl border p-3 bg-[var(--bg-canvas)] hover:border-red-400 transition-smooth"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold flex items-center gap-1.5">
+                      <PlayCircle className="h-3.5 w-3.5 text-red-600 shrink-0" />
+                      <span className="truncate">{ch.name}</span>
+                    </div>
+                    <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 line-clamp-1">
+                      {ch.specialty}
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-[10px] font-mono-num text-[var(--ink-muted)]">
+                    {ch.handle}
+                  </span>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>

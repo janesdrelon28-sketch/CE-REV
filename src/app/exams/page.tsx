@@ -268,10 +268,10 @@ export default function ExamsPage() {
   if (phase === "running") {
     const q = questions[currentIdx];
     return (
-      <div className="space-y-5">
-        <div className="surface-panel p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm font-bold">
-            {mode} ({group}) · Question {currentIdx + 1} of {questions.length}
+      <div className="space-y-5 exam-courier">
+        <div className="surface-panel p-4 flex flex-wrap items-center justify-between gap-3 border-2">
+          <div className="text-sm font-bold uppercase tracking-wide">
+            PRC CELE SIMULATION · {mode} ({group}) · ITEM {currentIdx + 1} OF {questions.length}
           </div>
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 px-3 py-1 text-sm font-mono-num font-bold">
@@ -401,8 +401,8 @@ export default function ExamsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="surface-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-6 exam-courier">
+      <div className="surface-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-2">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase text-[var(--accent)]">
             <Award className="h-4 w-4" /> Examination Report

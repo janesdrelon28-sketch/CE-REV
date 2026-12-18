@@ -153,8 +153,8 @@ export default function SettingsPage() {
             </span>
           </div>
           <div className="py-2.5 flex items-center justify-between">
-            <span>Google Drive Primary Source Folder</span>
-            <span className="font-mono-num text-[var(--accent)]">14lS1Exx2hfv8EjHYlg2_njpSQuAj2y5l</span>
+            <span>Reviewer Sync Pipeline</span>
+            <span className="font-mono-num text-emerald-600 font-semibold">Local &amp; Server Ready</span>
           </div>
           <div className="py-2.5 flex items-center justify-between">
             <span>AI Civil Engineering Tutor &amp; Vision Checker</span>
