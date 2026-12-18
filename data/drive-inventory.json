@@ -1,0 +1,75 @@
+{
+  "rootFolderId": "14lS1Exx2hfv8EjHYlg2_njpSQuAj2y5l",
+  "rootFolderName": "CELE MASTER REVIEWER",
+  "rootFolderUrl": "https://drive.google.com/drive/folders/14lS1Exx2hfv8EjHYlg2_njpSQuAj2y5l",
+  "accountEmail": "janesdrelon28@gmail.com",
+  "lastSyncedAt": "2026-12-18T09:36:00.000Z",
+  "syncSource": "live-gdrive-cli-audit",
+  "auditSummary": {
+    "totalFoldersDiscovered": 4,
+    "totalFilesDiscovered": 0,
+    "imported": 0,
+    "processed": 0,
+    "awaitingProcessing": 0,
+    "unsupported": 0,
+    "failed": 0,
+    "duplicates": 0,
+    "needsManualReview": 0
+  },
+  "folders": [
+    {
+      "id": "14lS1Exx2hfv8EjHYlg2_njpSQuAj2y5l",
+      "name": "CELE MASTER REVIEWER",
+      "path": "/CELE MASTER REVIEWER",
+      "parentId": "0AMjebiGpS_VyUk9PVA",
+      "subjectGroup": "ALL",
+      "modifiedTime": "2026-12-18T09:22:52.015Z",
+      "fileCount": 0
+    },
+    {
+      "id": "1h_WvHP_ZqEFHSY-fipzseBCBjnTdLjKT",
+      "name": "01. Mathematics, Surveying, Transportation & Construction (35%)",
+      "path": "/CELE MASTER REVIEWER/01. Mathematics, Surveying, Transportation & Construction (35%)",
+      "parentId": "14lS1Exx2hfv8EjHYlg2_njpSQuAj2y5l",
+      "subjectGroup": "MSTC",
+      "modifiedTime": "2026-12-18T09:22:59.082Z",
+      "fileCount": 0
+    },
+    {
+      "id": "1HhKATgIR9QeuP4hje0TZbiNI7wW4yHzM",
+      "name": "02. Hydraulics and Geotechnical Engineering (30%)",
+      "path": "/CELE MASTER REVIEWER/02. Hydraulics and Geotechnical Engineering (30%)",
+      "parentId": "14lS1Exx2hfv8EjHYlg2_njpSQuAj2y5l",
+      "subjectGroup": "HGE",
+      "modifiedTime": "2026-12-18T09:22:59.432Z",
+      "fileCount": 0
+    },
+    {
+      "id": "13yQGmyvyt7y8qODrjphu5r1qlASv9_9o",
+      "name": "03. Structural Analysis and Design (35%)",
+      "path": "/CELE MASTER REVIEWER/03. Structural Analysis and Design (35%)",
+      "parentId": "14lS1Exx2hfv8EjHYlg2_njpSQuAj2y5l",
+      "subjectGroup": "PSAD",
+      "modifiedTime": "2026-12-18T09:22:59.602Z",
+      "fileCount": 0
+    }
+  ],
+  "files": [],
+  "importLogs": [
+    {
+      "timestamp": "2026-12-18T09:36:00.000Z",
+      "level": "info",
+      "message": "Authenticated with Google Drive as janesdrelon28@gmail.com and inspected folder CELE MASTER REVIEWER (14lS1Exx2hfv8EjHYlg2_njpSQuAj2y5l)."
+    },
+    {
+      "timestamp": "2026-12-18T09:36:05.000Z",
+      "level": "info",
+      "message": "Discovered 3 CELE subject subfolders: 01. MSTC (35%), 02. HGE (30%), 03. PSAD (35%)."
+    },
+    {
+      "timestamp": "2026-12-18T09:36:10.000Z",
+      "level": "warn",
+      "message": "All 3 subject subfolders are currently empty (0 files discovered). Upload reviewers into Google Drive and run Sync, or upload files directly in My Materials."
+    }
+  ]
+}

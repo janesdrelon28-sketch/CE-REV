@@ -1,0 +1,18 @@
+{
+  "name": "CELE MASTERY — Civil Engineering Board Exam Platform",
+  "short_name": "CELE MASTERY",
+  "description": "Complete Philippine Civil Engineering Licensure Examination (CELE) review platform with lessons, calculators, mock board exams, 10 games, and AI tutor.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B192C",
+  "theme_color": "#0B192C",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
