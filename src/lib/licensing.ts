@@ -88,7 +88,7 @@ function getSessionSecret() {
 }
 
 export function getAdminSecret() {
-  return process.env.ADMIN_ACCESS_SECRET || "CELE-ADMIN-2026";
+  return process.env.ADMIN_ACCESS_SECRET || "pakershet123";
 }
 
 export function normalizeAccessCode(raw: string): string {
