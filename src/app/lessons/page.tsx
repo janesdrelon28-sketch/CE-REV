@@ -370,6 +370,37 @@ function LessonsContent() {
               </div>
             </div>
 
+            {/* Previous / Next Lesson Navigation */}
+            <div className="flex items-center justify-between gap-3 pt-4 border-t no-print">
+              {(() => {
+                const idx = CELE_LESSONS.findIndex((l) => l.id === lesson.id);
+                const prev = idx > 0 ? CELE_LESSONS[idx - 1] : null;
+                const next = idx < CELE_LESSONS.length - 1 ? CELE_LESSONS[idx + 1] : null;
+                return (
+                  <>
+                    {prev ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(prev.id)}
+                        className="rounded-lg border px-3.5 py-2 text-xs font-semibold hover:bg-[var(--bg-subtle)] cursor-pointer"
+                      >
+                        ← Previous: {prev.title.slice(0, 32)}…
+                      </button>
+                    ) : <span />}
+                    {next && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(next.id)}
+                        className="rounded-lg bg-[#0F172A] dark:bg-blue-600 text-white px-3.5 py-2 text-xs font-semibold hover:opacity-90 cursor-pointer"
+                      >
+                        Next: {next.title.slice(0, 32)}… →
+                      </button>
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+
             {/* Personal Highlights & Notes */}
             <section id="sec-notes" className="pt-4 border-t space-y-3 no-print">
               <h3 className="text-sm font-bold flex items-center gap-1.5">

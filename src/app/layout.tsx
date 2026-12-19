@@ -6,7 +6,7 @@ import { AppShell } from "@/components/AppShell";
 export const metadata: Metadata = {
   title: "CELE MASTERY — Civil Engineering Board Exam Review Platform",
   description:
-    "Complete Philippine Civil Engineering Licensure Examination (PRC CELE) learning platform: MSTC (35%), HGE (30%), PSAD (35%), Google Drive integration, calculators, mock board exams, 10 games, and AI Tutor.",
+    "Commercial Philippine Civil Engineering Licensure Examination (PRC CELE) review platform with one-time lifetime access: MSTC (35%), HGE (30%), PSAD (35%), integrated PDF reviewers, 17 engineering calculators, and Courier New mock exams.",
   manifest: "/manifest.json",
 };
 

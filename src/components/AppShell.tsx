@@ -12,7 +12,8 @@ import {
   Gamepad2,
   Calculator,
   Sigma,
-  Bot,
+  KeyRound,
+  Shield,
   FolderOpen,
   TrendingUp,
   CalendarClock,
@@ -27,6 +28,7 @@ import {
   WifiOff,
   Flame,
   Zap,
+  Sparkles,
 } from "lucide-react";
 import { useCele } from "@/lib/storage";
 import { ALL_TOPICS } from "@/data/curriculum";
@@ -39,6 +41,7 @@ const NAV_GROUPS = [
     title: "Study",
     items: [
       { href: "/", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/features", label: "Explore Features", icon: Sparkles },
       { href: "/subjects", label: "Subjects & Videos", icon: BookOpen },
       { href: "/lessons", label: "Lessons & Notes", icon: FileText },
       { href: "/formulas", label: "Formula Library", icon: Sigma },
@@ -55,17 +58,18 @@ const NAV_GROUPS = [
   {
     title: "Engineering Tools",
     items: [
-      { href: "/calculators", label: "Calculators", icon: Calculator },
-      { href: "/tutor", label: "AI Engineering Tutor", icon: Bot },
+      { href: "/calculators", label: "Calculators & Tables", icon: Calculator },
       { href: "/planner", label: "Study Planner", icon: CalendarClock },
+      { href: "/materials", label: "Reviewer Library", icon: FolderOpen },
     ],
   },
   {
-    title: "Library & Account",
+    title: "Account & Access",
     items: [
-      { href: "/materials", label: "My Materials", icon: FolderOpen },
       { href: "/progress", label: "My Progress", icon: TrendingUp },
+      { href: "/activate", label: "Lifetime License", icon: KeyRound },
       { href: "/settings", label: "Settings", icon: Settings },
+      { href: "/admin", label: "Admin Console", icon: Shield },
     ],
   },
 ];

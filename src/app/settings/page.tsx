@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Download, Upload, Trash2, Sun, Moon, ShieldCheck, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { Download, Upload, Trash2, Sun, Moon, ShieldCheck, CheckCircle2, KeyRound } from "lucide-react";
 import { useCele } from "@/lib/storage";
 import { isSupabaseConfigured } from "@/lib/supabase";
 
@@ -153,12 +154,14 @@ export default function SettingsPage() {
             </span>
           </div>
           <div className="py-2.5 flex items-center justify-between">
-            <span>Reviewer Sync Pipeline</span>
-            <span className="font-mono-num text-emerald-600 font-semibold">Local &amp; Server Ready</span>
+            <span>Lifetime License &amp; Device Binding</span>
+            <Link href="/activate" className="inline-flex items-center gap-1 font-mono-num text-[var(--accent)] font-semibold hover:underline">
+              <KeyRound className="h-3.5 w-3.5" /> Manage Lifetime Access →
+            </Link>
           </div>
           <div className="py-2.5 flex items-center justify-between">
-            <span>AI Civil Engineering Tutor &amp; Vision Checker</span>
-            <span className="font-mono-num text-[var(--ink-muted)]">Server-side env (GEMINI_API_KEY / OPENAI_API_KEY)</span>
+            <span>Operating Model (No Paid AI APIs)</span>
+            <span className="font-mono-num text-emerald-600 font-semibold">100% Deterministic · Zero Recurring Cost</span>
           </div>
         </div>
       </section>

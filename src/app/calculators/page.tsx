@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calculator, ArrowRightLeft, RotateCcw, AlertCircle } from "lucide-react";
+import { Calculator, ArrowRightLeft, RotateCcw, AlertCircle, History, BookOpen, Copy, Check } from "lucide-react";
 import {
   calcConcreteQuantity,
   calcConsolidation,
@@ -272,7 +272,7 @@ const CALCULATORS: CalcDef[] = [
 ];
 
 export default function CalculatorsPage() {
-  const { addCalculatorHistory } = useCele();
+  const { state, addCalculatorHistory, savePersonalNote } = useCele();
   const [catFilter, setCatFilter] = useState<string>("ALL");
   const [selected, setSelected] = useState<CalcDef>(CALCULATORS[0]);
   const [inputs, setInputs] = useState<Record<string, string>>(() =>
@@ -280,6 +280,8 @@ export default function CalculatorsPage() {
   );
   const [result, setResult] = useState<CalcResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [copiedResult, setCopiedResult] = useState(false);
+  const [savedToNote, setSavedToNote] = useState(false);
 
   // Unit Checker state
   const [unitCat, setUnitCat] = useState<UnitCategory>("pressure");
@@ -497,11 +499,78 @@ export default function CalculatorsPage() {
                   ))}
                 </div>
 
-                <div className="text-[11px] text-[var(--ink-muted)]">
-                  Assumptions: {result.assumptions}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-[11px] text-[var(--ink-muted)]">
+                  <span>Assumptions: {result.assumptions}</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const txt = result.outputs.map((o) => `${o.label}: ${o.value} ${o.unit}`).join("\n");
+                        navigator.clipboard?.writeText(`${selected.name}\n${txt}`);
+                        setCopiedResult(true);
+                        setTimeout(() => setCopiedResult(false), 1500);
+                      }}
+                      className="inline-flex items-center gap-1 rounded border px-2 py-1 text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                    >
+                      {copiedResult ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                      {copiedResult ? "Copied" : "Copy Results"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const txt = result.outputs.map((o) => `${o.label}: ${o.value} ${o.unit}`).join("\n");
+                        savePersonalNote({
+                          title: `Calc: ${selected.name}`,
+                          folder: "Calculator Solutions",
+                          tags: [selected.category.toLowerCase(), "calculation"],
+                          content: `${txt}\n\nAssumptions: ${result.assumptions}`,
+                          bookmarked: false,
+                        });
+                        setSavedToNote(true);
+                        setTimeout(() => setSavedToNote(false), 1800);
+                      }}
+                      className="inline-flex items-center gap-1 rounded border px-2 py-1 text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer"
+                    >
+                      <BookOpen className="h-3 w-3" /> {savedToNote ? "Saved to Notebook!" : "Save to Notebook"}
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Persistent Calculation History & Civil Engineering Reference Table */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="surface-panel p-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <History className="h-4 w-4 text-[var(--accent)]" />
+                <h3 className="text-sm font-bold">Saved Calculation History ({state.calculatorHistory.length})</h3>
+              </div>
+              {state.calculatorHistory.length === 0 ? (
+                <p className="text-xs text-[var(--ink-muted)]">Run any calculator above to log its results here automatically.</p>
+              ) : (
+                <ul className="space-y-2 max-h-44 overflow-y-auto text-xs">
+                  {state.calculatorHistory.slice(0, 8).map((h) => (
+                    <li key={h.id} className="rounded-lg border bg-[var(--bg-canvas)] p-2.5">
+                      <div className="font-semibold">{h.calculatorName}</div>
+                      <div className="font-mono-num text-[var(--accent)] mt-0.5">{h.summary}</div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="surface-panel p-5 space-y-3">
+              <h3 className="text-sm font-bold">NSCP / Civil Material Constants</h3>
+              <div className="text-xs divide-y font-mono-num">
+                <div className="py-1.5 flex justify-between"><span>Structural Steel (Es)</span><span>200,000 MPa</span></div>
+                <div className="py-1.5 flex justify-between"><span>Concrete Unit Weight (γc)</span><span>24.0 kN/m³</span></div>
+                <div className="py-1.5 flex justify-between"><span>Water Unit Weight (γw)</span><span>9.81 kN/m³</span></div>
+                <div className="py-1.5 flex justify-between"><span>Steel Density (ρs)</span><span>7,850 kg/m³</span></div>
+                <div className="py-1.5 flex justify-between"><span>Gravity (g)</span><span>9.81 m/s²</span></div>
+                <div className="py-1.5 flex justify-between"><span>Ø16 / Ø20 / Ø25 Bar Area</span><span>201 / 314 / 491 mm²</span></div>
+              </div>
+            </div>
           </div>
 
           {/* Integrated Unit & Dimensional Consistency Checker */}
