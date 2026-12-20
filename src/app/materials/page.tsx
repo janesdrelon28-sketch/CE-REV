@@ -38,6 +38,7 @@ function MaterialsContent() {
 
   const { state, addUploadedMaterial, savePersonalNote, deletePersonalNote } = useCele();
   const [catalogDocs, setCatalogDocs] = useState<CatalogDoc[]>([]);
+  const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [bookmarkedDocIds, setBookmarkedDocIds] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [groupFilter, setGroupFilter] = useState<string>("ALL");
@@ -53,7 +54,8 @@ function MaterialsContent() {
     fetch("/api/platform/public")
       .then((r) => r.json())
       .then((d) => setCatalogDocs(d.reviewers || []))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoadingCatalog(false));
   }, []);
 
   const toggleDocBookmark = (id: string) => {
@@ -194,7 +196,7 @@ function MaterialsContent() {
             {/* Official Platform Reviewer Catalog (Managed by Admin CMS) */}
             <div className="space-y-2.5 pt-2 border-t">
               <div className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)] flex items-center gap-1.5">
-                <FolderOpen className="h-3.5 w-3.5 text-[var(--accent)]" /> Platform Reviewer Modules ({filteredCatalog.length})
+                <FolderOpen className="h-3.5 w-3.5 text-[var(--accent)]" /> Platform Reviewer Modules {loadingCatalog ? "(Loading…)" : `(${filteredCatalog.length})`}
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {filteredCatalog.map((doc) => {

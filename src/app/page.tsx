@@ -57,6 +57,7 @@ export default function DashboardPage() {
   const metrics = useMemo(() => computeReadinessMetrics(state), [state]);
   const formulaOfDay = useMemo(() => getFormulaOfTheDay(), []);
 
+  const [licenseChecked, setLicenseChecked] = useState(false);
   const [licenseActive, setLicenseActive] = useState(false);
   const [licenseMask, setLicenseMask] = useState<string | null>(null);
   const [announcements, setAnnouncements] = useState<PublicAnnouncement[]>([]);
@@ -69,7 +70,8 @@ export default function DashboardPage() {
         setLicenseActive(Boolean(d.active));
         setLicenseMask(d.license?.codeMask || null);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLicenseChecked(true));
 
     fetch("/api/platform/public")
       .then((r) => r.json())
@@ -81,11 +83,13 @@ export default function DashboardPage() {
   }, []);
 
   const daysUntilExam = useMemo(() => {
+    if (!hydrated) return 0;
     const diff = new Date(state.profile.targetExamDate).getTime() - Date.now();
     return Math.max(0, Math.ceil(diff / 86400000));
-  }, [state.profile.targetExamDate]);
+  }, [state.profile.targetExamDate, hydrated]);
 
   const weeklyData = useMemo(() => {
+    if (!hydrated) return [];
     const days: { day: string; minutes: number }[] = [];
     for (let i = 6; i >= 0; i--) {
       const d = new Date(Date.now() - i * 86400000);
@@ -97,7 +101,7 @@ export default function DashboardPage() {
       days.push({ day: label, minutes: mins });
     }
     return days;
-  }, [state.studySessions]);
+  }, [state.studySessions, hydrated]);
 
   const subjectPerfData = [
     { subject: "MSTC (35%)", accuracy: Math.round(metrics.mstcAcc) },
@@ -123,18 +127,18 @@ export default function DashboardPage() {
               <Target className="h-3.5 w-3.5" />
               PRC CELE · {daysUntilExam} Days Left
             </span>
-            {licenseActive ? (
+            {licenseChecked && licenseActive ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-2.5 py-0.5 text-[11px] font-semibold">
                 <ShieldCheck className="h-3 w-3" /> Lifetime Access ({licenseMask})
               </span>
-            ) : (
+            ) : licenseChecked ? (
               <Link
                 href="/activate"
                 className="inline-flex items-center gap-1 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 px-2.5 py-0.5 text-[11px] font-semibold hover:underline"
               >
                 <KeyRound className="h-3 w-3" /> Activate Lifetime Code
               </Link>
-            )}
+            ) : null}
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
             Ready to review, {state.profile.name}?

@@ -290,9 +290,9 @@ function GamesContent() {
                         }
                         setRoundIdx((r) => r + 1);
                       }}
-                      className="rounded-lg border p-4 bg-[var(--bg-surface)] hover:border-[var(--accent)] text-left transition-smooth"
+                      className="rounded-lg border p-3 bg-[var(--bg-surface)] hover:border-[var(--accent)] text-left transition-smooth cursor-pointer"
                     >
-                      <MathBlock latex={ch.latex} />
+                      <MathBlock latex={ch.latex} display />
                     </button>
                   ))}
                 </div>

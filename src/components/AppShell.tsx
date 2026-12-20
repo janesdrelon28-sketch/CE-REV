@@ -86,8 +86,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [query, setQuery] = useState("");
   const [offline, setOffline] = useState(false);
 
-  // Full-screen locked gate on /activate and /login (no sidebar, no Ctrl+K search leak)
-  const isGatePage = pathname === "/activate" || pathname === "/login";
+  // Full-screen locked gate on /activate, /login, and /admin (no student sidebar or Ctrl+K search leak)
+  const isGatePage = pathname === "/activate" || pathname === "/login" || pathname === "/admin";
 
   useEffect(() => {
     const updateOnline = () => setOffline(!navigator.onLine);
@@ -192,7 +192,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (isGatePage) {
     return (
       <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col">
-        <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
+        <main className={`flex-1 ${pathname === "/admin" ? "p-4 sm:p-8 max-w-[1280px] w-full mx-auto" : "flex items-center justify-center p-4 sm:p-8"}`}>
           {children}
         </main>
       </div>

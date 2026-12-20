@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Shield,
   KeyRound,
@@ -304,13 +305,21 @@ export default function AdminDashboardPage() {
           </div>
           <h1 className="text-2xl font-bold mt-0.5">Lifetime Licensing &amp; Content Management</h1>
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold hover:bg-[var(--bg-subtle)] cursor-pointer"
-        >
-          <LogOut className="h-3.5 w-3.5" /> Sign Out Admin
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold hover:bg-[var(--bg-subtle)]"
+          >
+            Open Student Dashboard
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold hover:bg-[var(--bg-subtle)] cursor-pointer"
+          >
+            <LogOut className="h-3.5 w-3.5" /> Sign Out Admin
+          </button>
+        </div>
       </div>
 
       {/* Admin KPI Strip */}
