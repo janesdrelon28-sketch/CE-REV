@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { DriveFileRecord, ExamGroup } from "@/types/cele";
 import { useCele } from "@/lib/storage";
+import { MathBlock } from "@/components/MathBlock";
 
 interface CatalogDoc {
   id: string;
@@ -26,6 +27,7 @@ interface CatalogDoc {
   filename: string;
   fileSizeBytes: number;
   updatedAt: string;
+  sections?: { heading: string; bullets: string[]; equation?: string }[];
 }
 
 function MaterialsContent() {
@@ -40,6 +42,7 @@ function MaterialsContent() {
   const [search, setSearch] = useState("");
   const [groupFilter, setGroupFilter] = useState<string>("ALL");
   const [previewFile, setPreviewFile] = useState<DriveFileRecord | null>(null);
+  const [activeCatalogDoc, setActiveCatalogDoc] = useState<CatalogDoc | null>(null);
 
   const [noteTitle, setNoteTitle] = useState("");
   const [noteFolder, setNoteFolder] = useState("PSAD Notes");
@@ -215,9 +218,15 @@ function MaterialsContent() {
                         <h3 className="text-sm font-bold leading-snug">{doc.title}</h3>
                         <p className="text-xs text-[var(--ink-secondary)] line-clamp-2">{doc.description}</p>
                       </div>
-                      <div className="pt-2 border-t flex items-center justify-between text-[11px] text-[var(--ink-muted)] font-mono-num">
+                      <div className="pt-2 border-t flex items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)] font-mono-num">
                         <span>{(doc.fileSizeBytes / 1024).toFixed(0)} KB · PDF</span>
-                        <span>{new Date(doc.updatedAt).toLocaleDateString()}</span>
+                        <button
+                          type="button"
+                          onClick={() => setActiveCatalogDoc(doc)}
+                          className="inline-flex items-center gap-1 font-sans font-semibold text-[var(--accent)] hover:underline cursor-pointer"
+                        >
+                          <Eye className="h-3.5 w-3.5" /> Open Reviewer
+                        </button>
                       </div>
                     </article>
                   );
@@ -225,6 +234,57 @@ function MaterialsContent() {
               </div>
             </div>
           </section>
+
+          {/* Built-In Platform Reviewer Reader (Printable to PDF) */}
+          {activeCatalogDoc && (
+            <section className="surface-panel p-6 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
+                <div>
+                  <span className="rounded bg-[#0F172A] dark:bg-blue-600 text-white px-2 py-0.5 text-[10px] font-mono-num font-bold">
+                    {activeCatalogDoc.examGroup} · {activeCatalogDoc.folderName}
+                  </span>
+                  <h2 className="text-lg font-bold mt-1.5">{activeCatalogDoc.title}</h2>
+                  <p className="text-xs text-[var(--ink-secondary)] mt-0.5">{activeCatalogDoc.description}</p>
+                </div>
+                <div className="flex items-center gap-2 no-print">
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] text-white px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                  >
+                    <Printer className="h-3.5 w-3.5" /> Save / Print PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveCatalogDoc(null)}
+                    className="rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-subtle)] cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+
+              {activeCatalogDoc.sections && activeCatalogDoc.sections.length > 0 ? (
+                <div className="space-y-5">
+                  {activeCatalogDoc.sections.map((sec, i) => (
+                    <div key={i} className="rounded-xl border p-4 bg-[var(--bg-canvas)] space-y-3">
+                      <h3 className="text-sm font-bold">{sec.heading}</h3>
+                      {sec.equation && <MathBlock latex={sec.equation} display copyable />}
+                      <ul className="list-disc pl-5 space-y-1.5 text-xs text-[var(--ink-secondary)]">
+                        {sec.bullets.map((b, idx) => (
+                          <li key={idx}>{b}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[var(--ink-secondary)]">
+                  Document metadata registered ({activeCatalogDoc.filename}). Upload the full PDF file via the button above to preview pages inline.
+                </p>
+              )}
+            </section>
+          )}
 
           {/* Student's Personal Uploaded PDFs & Viewer */}
           <section className="surface-panel p-5 space-y-4">

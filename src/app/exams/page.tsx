@@ -17,7 +17,7 @@ import { ExamGroup, Problem } from "@/types/cele";
 import { useCele } from "@/lib/storage";
 
 export default function ExamsPage() {
-  const { state, recordExamAttempt } = useCele();
+  const { state, recordExamAttempt, recordProblemAttempt } = useCele();
 
   const [phase, setPhase] = useState<"setup" | "running" | "results">("setup");
   const [mode, setMode] = useState<"Custom Quiz" | "PRC Mock Exam">("Custom Quiz");
@@ -88,6 +88,16 @@ export default function ExamsPage() {
           topicBreakdown[q.topicId].correct += 1;
         } else {
           incorrect += 1;
+          recordProblemAttempt({
+            problemId: q.id,
+            subjectId: q.subjectId,
+            topicId: q.topicId,
+            examGroup: q.examGroup,
+            correct: false,
+            userAnswer: ans,
+            correctAnswer: q.correctAnswer,
+            timeSeconds: Math.max(10, Math.round((Date.now() - startedAt) / 1000 / Math.max(1, questions.length))),
+          });
         }
       }
     }
@@ -437,12 +447,13 @@ export default function ExamsPage() {
       <div className="space-y-3">
         {questions.map((q, idx) => {
           const userAns = answers[q.id] || "(Unanswered)";
+          const tol = (q.tolerancePct ?? state.profile.numericalTolerancePct) / 100;
           const ok =
             q.options && q.options.length > 0
               ? userAns === q.correctAnswer
               : q.correctNumeric !== undefined &&
                 Math.abs(parseFloat(userAns) - q.correctNumeric) <=
-                  Math.max(Math.abs(q.correctNumeric) * 0.015, 0.02);
+                  Math.max(Math.abs(q.correctNumeric) * tol, 0.02);
           return (
             <div key={q.id} className="surface-panel p-5 space-y-2 text-xs">
               <div className="flex items-center justify-between">

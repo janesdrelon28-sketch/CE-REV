@@ -418,8 +418,22 @@ export default function AdminDashboardPage() {
 
             {freshCodes.length > 0 && (
               <div className="rounded-lg border border-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 p-4 space-y-2">
-                <div className="text-xs font-bold text-emerald-800 dark:text-emerald-200">
-                  Copy these newly issued codes now — only salted SHA-256 hashes are stored on the server:
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-bold text-emerald-800 dark:text-emerald-200">
+                    Cryptographically signed codes ready to send (works immediately on Netlify):
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(freshCodes.join("\n"));
+                      setCopiedCode("ALL");
+                      setTimeout(() => setCopiedCode(null), 1500);
+                    }}
+                    className="inline-flex items-center gap-1 rounded border bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--accent)] cursor-pointer"
+                  >
+                    {copiedCode === "ALL" ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedCode === "ALL" ? "Copied All" : "Copy All"}
+                  </button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {freshCodes.map((c) => (

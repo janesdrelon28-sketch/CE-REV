@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -38,6 +38,12 @@ function LessonsContent() {
       CELE_LESSONS.filter((l) => groupFilter === "ALL" || l.examGroup === groupFilter),
     [groupFilter]
   );
+
+  useEffect(() => {
+    if (filteredLessons.length > 0 && !filteredLessons.some((l) => l.id === selectedId)) {
+      setSelectedId(filteredLessons[0].id);
+    }
+  }, [filteredLessons, selectedId]);
 
   const lesson =
     CELE_LESSONS.find((l) => l.id === selectedId) || filteredLessons[0] || CELE_LESSONS[0];

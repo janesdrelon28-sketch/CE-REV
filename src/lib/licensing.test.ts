@@ -135,4 +135,44 @@ describe("CELE MASTERY — Lifetime Licensing & Security Suite", () => {
     // Sanity check standalone code generator
     expect(generateAccessCode()).toMatch(/^CELE-/);
   });
+
+  it("verifies signed codes and student sessions across Netlify serverless cold starts while rejecting forged codes", () => {
+    const { plaintextCodes } = issueLifetimeLicenses({
+      count: 1,
+      maxDevices: 2,
+      paymentReference: "NETLIFY-TEST",
+      actor: "admin",
+    });
+    const genuineCode = plaintextCodes[0];
+
+    // Simulate a completely different Netlify Lambda container with empty RAM
+    resetPlatformStoreForTests();
+
+    // Forged/guessed code MUST still fail
+    const forged = redeemLifetimeLicense({
+      code: "CELE-AAAA-BBBB-CCCC",
+      email: "hacker@example.com",
+      name: "Hacker",
+      deviceFingerprint: "fp-hack",
+      deviceLabel: "Chrome",
+    });
+    expect(forged.ok).toBe(false);
+
+    // Genuine admin-issued signed code MUST succeed on the cold Lambda!
+    const redeemed = redeemLifetimeLicense({
+      code: genuineCode,
+      email: "student@cele.ph",
+      name: "Maria Santos",
+      deviceFingerprint: "fp-student-1",
+      deviceLabel: "Mobile Chrome",
+    });
+    expect(redeemed.ok).toBe(true);
+    if (!redeemed.ok) return;
+
+    // Simulate ANOTHER Lambda cold start when student checks /api/license/status
+    resetPlatformStoreForTests();
+    const verified = verifyActiveStudentSession(redeemed.token);
+    expect(verified).not.toBeNull();
+    expect(verified?.license.redeemedByEmail).toBe("student@cele.ph");
+  });
 });

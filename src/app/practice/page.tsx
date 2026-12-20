@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
@@ -47,6 +47,13 @@ function PracticeContent() {
       ),
     [group, difficulty]
   );
+
+  useEffect(() => {
+    if (filtered.length > 0 && !filtered.some((p) => p.id === activeProblem.id)) {
+      loadProblem(filtered[0]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [group, difficulty]);
 
   const loadProblem = (p: Problem) => {
     setActiveProblem(p);
@@ -313,7 +320,12 @@ function PracticeContent() {
                 {!submitted ? (
                   <button
                     type="submit"
-                    className="rounded-lg bg-[#0B192C] dark:bg-blue-600 text-white px-4 py-2 text-sm font-semibold hover:opacity-90"
+                    disabled={
+                      activeProblem.options && activeProblem.options.length > 0
+                        ? !selectedOption
+                        : !numericInput.trim()
+                    }
+                    className="rounded-lg bg-[#0B192C] dark:bg-blue-600 text-white px-4 py-2 text-sm font-semibold hover:opacity-90 disabled:opacity-40 cursor-pointer"
                   >
                     Check Answer
                   </button>

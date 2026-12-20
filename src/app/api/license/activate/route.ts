@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
     req.headers.get("x-real-ip") ||
     "local";
 
-  const rl = checkRateLimit(`activate:${ip}`, 5, 15 * 60 * 1000);
+  const rl = checkRateLimit(`activate:${ip}`, 15, 15 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       {

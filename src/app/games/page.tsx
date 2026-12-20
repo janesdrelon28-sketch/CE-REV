@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Flame,
@@ -110,6 +110,10 @@ function GamesContent() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState(45);
   const [running, setRunning] = useState(false);
+  const scoreRef = useRef(0);
+  useEffect(() => {
+    scoreRef.current = score;
+  }, [score]);
 
   // Flashcards state
   const [cardIdx, setCardIdx] = useState(0);
@@ -147,14 +151,15 @@ function GamesContent() {
         if (prev <= 1) {
           clearInterval(t);
           setRunning(false);
-          recordGameResult(activeGame, score, Math.max(15, Math.round(score / 4)), `Played ${activeGame} (Score ${score})`);
+          const finalScore = scoreRef.current;
+          recordGameResult(activeGame, finalScore, Math.max(15, Math.round(finalScore / 4)), `Played ${activeGame} (Score ${finalScore})`);
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
     return () => clearInterval(t);
-  }, [running, activeGame, score, recordGameResult]);
+  }, [running, activeGame, recordGameResult]);
 
   // Weakness Hunter problem pool
   const weaknessPool = useMemo(() => {
@@ -618,10 +623,21 @@ function GamesContent() {
                 <button
                   type="button"
                   onClick={() => setRunning(true)}
-                  className="rounded-lg bg-[#0B192C] dark:bg-blue-600 text-white px-5 py-2.5 text-sm font-semibold"
+                  className="rounded-lg bg-[#0B192C] dark:bg-blue-600 text-white px-5 py-2.5 text-sm font-semibold cursor-pointer"
                 >
                   Start 45-Second Computation Sprint
                 </button>
+              ) : timeLeft === 0 ? (
+                <div className="space-y-3">
+                  <div className="text-lg font-bold text-emerald-600">Time&apos;s Up! Final Score: {score}</div>
+                  <button
+                    type="button"
+                    onClick={() => resetSession("solve-pressure")}
+                    className="inline-flex items-center gap-1.5 rounded-lg border px-4 py-2 text-xs font-semibold cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" /> Play Again
+                  </button>
+                </div>
               ) : (
                 <form
                   onSubmit={(e) => {
