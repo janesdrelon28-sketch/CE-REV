@@ -29,6 +29,7 @@ import {
   Flame,
   Zap,
   Sparkles,
+  LogOut,
 } from "lucide-react";
 import { useCele } from "@/lib/storage";
 import { ALL_TOPICS } from "@/data/curriculum";
@@ -85,6 +86,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [query, setQuery] = useState("");
   const [offline, setOffline] = useState(false);
 
+  // Full-screen locked gate on /activate and /login (no sidebar, no Ctrl+K search leak)
+  const isGatePage = pathname === "/activate" || pathname === "/login";
+
   useEffect(() => {
     const updateOnline = () => setOffline(!navigator.onLine);
     updateOnline();
@@ -97,6 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (isGatePage) return;
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -106,7 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [isGatePage]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -183,6 +188,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ))}
     </div>
   );
+
+  if (isGatePage) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col">
+        <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
+          {children}
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
@@ -292,9 +307,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setTheme(state.profile.theme === "dark" ? "light" : "dark")}
               aria-label="Toggle theme"
-              className="p-2 rounded-xl border bg-[var(--bg-canvas)] hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] transition-smooth"
+              className="p-2 rounded-xl border bg-[var(--bg-canvas)] hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] transition-smooth cursor-pointer"
             >
               {state.profile.theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await Promise.all([
+                  fetch("/api/license/status", { method: "DELETE" }),
+                  fetch("/api/admin/auth", { method: "DELETE" }),
+                ]);
+                router.push("/activate");
+                router.refresh();
+              }}
+              title="Sign Out"
+              className="inline-flex items-center gap-1.5 rounded-xl border bg-[var(--bg-canvas)] hover:bg-[var(--bg-subtle)] px-2.5 py-2 text-xs font-medium text-[var(--ink-secondary)] transition-smooth cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Sign Out</span>
             </button>
           </div>
         </header>

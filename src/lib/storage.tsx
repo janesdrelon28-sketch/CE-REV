@@ -22,7 +22,7 @@ function todayISO() {
 
 export const INITIAL_USER_STATE: UserState = {
   profile: {
-    name: "Niel John",
+    name: "CELE Student",
     targetExamDate: "2027-04-20",
     dailyStudyGoalMinutes: 180,
     numericalTolerancePct: 1.5,
@@ -106,10 +106,12 @@ export function CeleProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<UserState>;
+        const rawName = parsed.profile?.name;
+        const cleanName = !rawName || rawName === "Niel John" ? "CELE Student" : rawName;
         setState({
           ...INITIAL_USER_STATE,
           ...parsed,
-          profile: { ...INITIAL_USER_STATE.profile, ...(parsed.profile || {}) },
+          profile: { ...INITIAL_USER_STATE.profile, ...(parsed.profile || {}), name: cleanName },
         });
       }
     } catch {

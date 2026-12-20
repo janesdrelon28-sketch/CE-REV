@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   KeyRound,
   ShieldCheck,
@@ -11,7 +12,9 @@ import {
   LogOut,
   ArrowRight,
   Lock,
+  Shield,
 } from "lucide-react";
+import { useCele } from "@/lib/storage";
 
 interface ActiveLicenseInfo {
   id: string;
@@ -37,6 +40,9 @@ function getDeviceFingerprint() {
 }
 
 export default function ActivateLicensePage() {
+  const router = useRouter();
+  const { updateProfile } = useCele();
+
   const [code, setCode] = useState("");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -83,7 +89,12 @@ export default function ActivateLicensePage() {
         setError(data.error || "Unable to activate access code.");
       } else {
         setActiveLicense(data.license);
+        if (data.license?.redeemedByName) {
+          updateProfile({ name: data.license.redeemedByName });
+        }
         setCode("");
+        router.push("/");
+        router.refresh();
       }
     } catch {
       setError("Network error while verifying your access code. Please try again.");
@@ -95,23 +106,30 @@ export default function ActivateLicensePage() {
   const handleLogout = async () => {
     await fetch("/api/license/status", { method: "DELETE" });
     setActiveLicense(null);
+    router.refresh();
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div>
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-          <KeyRound className="h-3.5 w-3.5" /> One-Time Payment · Lifetime Access
+    <div className="w-full max-w-lg mx-auto space-y-6">
+      {/* Brand Header */}
+      <div className="text-center space-y-2">
+        <div className="inline-flex h-12 w-12 rounded-xl bg-[#0F172A] dark:bg-blue-600 text-white items-center justify-center text-base font-bold tracking-tight mx-auto">
+          CE
         </div>
-        <h1 className="text-2xl font-bold mt-1">Activate Your Lifetime License</h1>
-        <p className="text-sm text-[var(--ink-secondary)] mt-1">
-          CELE MASTERY uses a single one-time payment model with permanent lifetime access — no monthly subscriptions, no renewals, and no hidden tiers.
+        <div className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
+          CELE MASTERY · PRC CELE Review Platform
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+          Student Sign In &amp; Lifetime Access
+        </h1>
+        <p className="text-sm text-[var(--ink-secondary)]">
+          All lessons, reviewers, calculators, and mock board exams are protected. Enter your one-time lifetime access code to unlock the platform.
         </p>
       </div>
 
       {checking ? (
         <div className="surface-panel p-8 text-center text-sm text-[var(--ink-muted)]">
-          Verifying server-side license session…
+          Verifying access session…
         </div>
       ) : activeLicense ? (
         <section className="surface-panel p-6 space-y-5 border-emerald-300 dark:border-emerald-800">
@@ -126,7 +144,7 @@ export default function ActivateLicensePage() {
                 </div>
                 <h2 className="text-lg font-bold mt-0.5">{activeLicense.redeemedByName}</h2>
                 <div className="text-xs text-[var(--ink-muted)] font-mono-num">
-                  {activeLicense.redeemedByEmail} · License {activeLicense.codeMask}
+                  {activeLicense.redeemedByEmail} · {activeLicense.codeMask}
                 </div>
               </div>
             </div>
@@ -139,27 +157,10 @@ export default function ActivateLicensePage() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div className="rounded-lg border p-3 bg-[var(--bg-canvas)]">
-              <div className="text-[var(--ink-muted)]">Plan</div>
-              <div className="font-semibold mt-0.5">Lifetime (One-Time)</div>
-            </div>
-            <div className="rounded-lg border p-3 bg-[var(--bg-canvas)]">
-              <div className="text-[var(--ink-muted)]">Expiration</div>
-              <div className="font-semibold mt-0.5 text-emerald-600">Never Expires</div>
-            </div>
-            <div className="rounded-lg border p-3 bg-[var(--bg-canvas)]">
-              <div className="text-[var(--ink-muted)]">Devices Bound</div>
-              <div className="font-semibold font-mono-num mt-0.5">
-                {activeLicense.devices?.length ?? 1} / {activeLicense.maxDevices}
-              </div>
-            </div>
-          </div>
-
           {activeLicense.devices && activeLicense.devices.length > 0 && (
-            <div className="space-y-2 pt-2 border-t text-xs">
-              <div className="font-semibold text-[var(--ink-muted)] uppercase tracking-wider text-[11px]">
-                Registered Devices
+            <div className="space-y-1.5 pt-2 border-t text-xs">
+              <div className="font-semibold text-[var(--ink-muted)] uppercase tracking-wider text-[10px]">
+                Registered Devices ({activeLicense.devices.length}/{activeLicense.maxDevices})
               </div>
               {activeLicense.devices.map((d, i) => (
                 <div key={i} className="flex items-center justify-between rounded-lg border px-3 py-2 bg-[var(--bg-canvas)]">
@@ -167,43 +168,49 @@ export default function ActivateLicensePage() {
                     <Laptop className="h-3.5 w-3.5 text-[var(--accent)]" /> {d.deviceLabel}
                   </span>
                   <span className="font-mono-num text-[11px] text-[var(--ink-muted)]">
-                    Last seen {new Date(d.lastSeenAt).toLocaleDateString()}
+                    Active
                   </span>
                 </div>
               ))}
             </div>
           )}
 
-          <div className="pt-2">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#0F172A] dark:bg-blue-600 text-white px-4 py-2.5 text-xs font-semibold hover:opacity-90"
-            >
-              Go to Student Dashboard <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <Link
+            href="/"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white px-4 py-2.5 text-sm font-semibold transition-smooth"
+          >
+            Enter CELE MASTERY <ArrowRight className="h-4 w-4" />
+          </Link>
         </section>
       ) : (
-        <section className="surface-panel p-6 space-y-5">
+        <section className="surface-panel p-6 sm:p-7 space-y-5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-secondary)] bg-[var(--bg-canvas)] border rounded-lg px-3 py-2">
+            <Lock className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
+            <span>Access restricted — valid lifetime code required to open materials.</span>
+          </div>
+
           <form onSubmit={handleActivate} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold mb-1.5">
                 Lifetime Access Code
               </label>
-              <input
-                type="text"
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="CELE-XXXX-XXXX-XXXX"
-                className="w-full rounded-lg border bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm font-mono-num tracking-wider uppercase outline-none focus:ring-2 focus:ring-[var(--accent)]"
-              />
+              <div className="relative">
+                <KeyRound className="h-4 w-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  required
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  placeholder="CELE-XXXX-XXXX-XXXX"
+                  className="w-full rounded-lg border bg-[var(--bg-canvas)] pl-9 pr-3.5 py-2.5 text-sm font-mono-num tracking-wider uppercase outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                />
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold mb-1.5">
-                  Student Email (Account Binding)
+                  Your Email
                 </label>
                 <input
                   type="email"
@@ -211,20 +218,20 @@ export default function ActivateLicensePage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@email.com"
-                  className="w-full rounded-lg border bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                  className="w-full rounded-lg border bg-[var(--bg-canvas)] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1.5">
-                  Full Name
+                  Your Name
                 </label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Juan Dela Cruz"
-                  className="w-full rounded-lg border bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                  placeholder="Full name"
+                  className="w-full rounded-lg border bg-[var(--bg-canvas)] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
                 />
               </div>
             </div>
@@ -239,20 +246,21 @@ export default function ActivateLicensePage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold transition-smooth disabled:opacity-50 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold transition-smooth disabled:opacity-50 cursor-pointer"
             >
               <ShieldCheck className="h-4 w-4" />
-              {loading ? "Validating on server…" : "Activate Lifetime Access"}
+              {loading ? "Verifying Access Code…" : "Unlock Lifetime Access"}
             </button>
           </form>
 
-          <div className="rounded-lg border bg-[var(--bg-canvas)] p-4 text-xs text-[var(--ink-secondary)] space-y-1.5">
-            <div className="font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5">
-              <Lock className="h-3.5 w-3.5 text-[var(--accent)]" /> How Lifetime Activation Works
-            </div>
-            <p>1. Complete your one-time payment and receive your unique 16-character access code from an authorized CELE MASTERY administrator.</p>
-            <p>2. Enter your code and email above. Validation happens on the server using hashed codes, rate limiting, and signed HttpOnly sessions.</p>
-            <p>3. Once redeemed, your code binds permanently to your account with up to 2 registered devices and never expires.</p>
+          <div className="pt-3 border-t flex items-center justify-between text-xs text-[var(--ink-muted)]">
+            <span>One-time payment · Never expires</span>
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)]"
+            >
+              <Shield className="h-3.5 w-3.5" /> Admin Login
+            </Link>
           </div>
         </section>
       )}
